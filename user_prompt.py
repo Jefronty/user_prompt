@@ -51,6 +51,7 @@ def user_prompt(prompt='', timeout=None, hide_input=False, default=None):
 			hide_input=hide_input,
 			default=default
 		)
+	print('')
 
 
 def posix_timed_prompt(prompt='', timeout=DEFAULT_TIMEOUT, hide_input=False, default=None):
@@ -91,6 +92,7 @@ def posix_timed_prompt(prompt='', timeout=DEFAULT_TIMEOUT, hide_input=False, def
 				termios.TCSADRAIN,
 				old_settings
 			)
+			print('')
 
 
 def put_str(string):
@@ -131,6 +133,7 @@ def win_timed_prompt(prompt='', timeout=DEFAULT_TIMEOUT, hide_input=False, defau
 					msvcrt.putwch(c)
 				line = line + c
 		time.sleep(0.05)
+	print('')
 	if default is None:
 		raise TimeoutOccurred
 	return default
