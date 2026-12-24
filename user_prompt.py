@@ -64,6 +64,8 @@ def posix_timed_prompt(prompt='', timeout=DEFAULT_TIMEOUT, hide_input=False, def
 	Returns:
 		str: user's input or default
 	"""
+	if not valid_timeout(timeout):
+		return user_prompt(prompt, hide_input=hide_input, default=default)
 	old_settings = None
 	if hide_input:
 		old_settings = termios.tcgetattr(sys.stdin.fileno())
@@ -84,6 +86,9 @@ def posix_timed_prompt(prompt='', timeout=DEFAULT_TIMEOUT, hide_input=False, def
 			if default is None:
 				raise TimeoutOccurred
 			return default
+	except:
+		if old_settings is None:
+			print('')
 	finally:
 		if old_settings is not None:
 			termios.tcsetattr(
@@ -99,6 +104,20 @@ def put_str(string):
 		msvcrt.putwch(c)
 
 
+def valid_timeout(timeout):
+	if isinstance(timeout, (int, float)):
+		if timeout > 0:
+			return True
+		return False
+	try:
+		_timeout = float(timeout)
+		if _timeout > 0:
+			return True
+	except:
+		pass
+	return False
+
+
 def win_timed_prompt(prompt='', timeout=DEFAULT_TIMEOUT, hide_input=False, default=None):
 	"""
 	the input handler for Windows systems
@@ -110,6 +129,8 @@ def win_timed_prompt(prompt='', timeout=DEFAULT_TIMEOUT, hide_input=False, defau
 	Returns:
 		str: user's input or default
 	"""
+	if not valid_timeout(timeout):
+		return user_prompt(prompt, hide_input=hide_input, default=default)
 	clock = getattr(time, 'monotonic', time.time)
 	begin = clock()
 	end = begin + timeout
