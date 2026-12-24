@@ -51,7 +51,6 @@ def user_prompt(prompt='', timeout=None, hide_input=False, default=None):
 			hide_input=hide_input,
 			default=default
 		)
-	print('')
 
 
 def posix_timed_prompt(prompt='', timeout=DEFAULT_TIMEOUT, hide_input=False, default=None):
