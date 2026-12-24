@@ -30,7 +30,8 @@ def user_prompt(prompt='', timeout=None, hide_input=False, default=None):
 	Returns:
 		str: user's input or default
 	"""
-	if timeout is None:
+	_timeout = valid_timeout(timeout)
+	if timeout is None or not _timeout:
 		if hide_input:
 			return getpass.getpass(prompt) or default or ''
 		if sys.version_info[0] < 3:
@@ -40,14 +41,14 @@ def user_prompt(prompt='', timeout=None, hide_input=False, default=None):
 	if platform == 'Windows':
 		return win_timed_prompt(
 			prompt=prompt,
-			timeout=timeout,
+			timeout=_timeout,
 			hide_input=hide_input,
 			default=default
 		)
 	else:
 		return posix_timed_prompt(
 			prompt=prompt,
-			timeout=timeout,
+			timeout=_timeout,
 			hide_input=hide_input,
 			default=default
 		)
@@ -64,8 +65,6 @@ def posix_timed_prompt(prompt='', timeout=DEFAULT_TIMEOUT, hide_input=False, def
 	Returns:
 		str: user's input or default
 	"""
-	if not valid_timeout(timeout):
-		return user_prompt(prompt, hide_input=hide_input, default=default)
 	old_settings = None
 	if hide_input:
 		old_settings = termios.tcgetattr(sys.stdin.fileno())
@@ -107,12 +106,12 @@ def put_str(string):
 def valid_timeout(timeout):
 	if isinstance(timeout, (int, float)):
 		if timeout > 0:
-			return True
+			return timeout
 		return False
 	try:
 		_timeout = float(timeout)
 		if _timeout > 0:
-			return True
+			return _timeout
 	except:
 		pass
 	return False
@@ -129,8 +128,6 @@ def win_timed_prompt(prompt='', timeout=DEFAULT_TIMEOUT, hide_input=False, defau
 	Returns:
 		str: user's input or default
 	"""
-	if not valid_timeout(timeout):
-		return user_prompt(prompt, hide_input=hide_input, default=default)
 	clock = getattr(time, 'monotonic', time.time)
 	begin = clock()
 	end = begin + timeout
